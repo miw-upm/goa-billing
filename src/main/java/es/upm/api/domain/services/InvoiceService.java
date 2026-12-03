@@ -4,19 +4,20 @@ import es.upm.api.domain.model.*;
 import es.upm.api.domain.model.creation.InvoiceCreationFromEngagement;
 import es.upm.api.domain.model.creation.InvoiceCreationRectification;
 import es.upm.api.domain.model.criteria.InvoiceFindCriteria;
+import es.upm.api.domain.model.external.CompanyProfileFullSnapshot;
 import es.upm.api.domain.model.external.EngagementSnapshot;
 import es.upm.api.domain.model.external.UserSnapshot;
 import es.upm.api.domain.ports.out.billing.ExpenseGateway;
 import es.upm.api.domain.ports.out.billing.InvoiceGateway;
 import es.upm.api.domain.ports.out.billing.PaymentGateway;
-import es.upm.api.domain.ports.out.email.EmailWriter;
+import es.upm.api.domain.ports.out.support.EmailWriter;
 import es.upm.api.domain.ports.out.engagement.EngagementGateway;
 import es.upm.api.domain.ports.out.user.UserFinder;
 import es.upm.miw.exception.BadRequestException;
 import es.upm.miw.exception.ClientBusinessException;
+import es.upm.miw.exception.InfrastructureException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -43,10 +44,7 @@ public class InvoiceService {
     private final EmailWriter emailWriter;
     private final InvoiceTemplateService invoiceTemplateService;
     private final InvoicePdfService invoicePdfService;
-    @Value("${app.administration.name}")
-    private String name;
-    @Value("${app.administration.email}")
-    private String email;
+    private final CompanyProfileService companyProfileService;
 
     public void create(Invoice invoice) {
         invoice.setId(UUID.randomUUID());
@@ -167,8 +165,13 @@ public class InvoiceService {
         UserSnapshot user = this.userFinder.readById(invoice.getBillingInfo().getUserId());
         byte[] pdf = this.invoicePdfService.generatePdf(invoice, true);
         String fileName = "Ocanabogados-" + invoice.getSeries() + "-" + invoice.getNumber() + ".pdf";
+        CompanyProfileFullSnapshot company = this.companyProfileService.readFull();
+        if (company == null || !StringUtils.hasText(company.administrationEmail())
+                || !StringUtils.hasText(company.administrationName())) {
+            throw new InfrastructureException("El destinatario de Administración no está disponible");
+        }
         this.emailWriter.sendHtml(
-                this.invoiceTemplateService.buildHtmlEmail(this.email, this.name),
+                this.invoiceTemplateService.buildHtmlEmail(company.administrationEmail(), company.administrationName()),
                 pdf,
                 fileName
         );
