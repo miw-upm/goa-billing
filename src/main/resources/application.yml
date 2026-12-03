@@ -27,9 +27,6 @@ spring:
 
 app:
   hosting: localhost
-  administration:
-    name: Administración
-    email: j.bernal@upm.es
   oauth2:
     token-uri: ${BASE_URL:http://localhost:8080}/api/goa-user/oauth2/token
     api-client-id: ${API_CLIENT_ID:api-client-id}
