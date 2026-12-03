@@ -1,6 +1,6 @@
-package es.upm.api.adapter.out.email.feign;
+package es.upm.api.adapter.out.support.feign;
 
-import es.upm.api.domain.ports.out.email.EmailWriter;
+import es.upm.api.domain.ports.out.support.EmailWriter;
 import es.upm.miw.exception.BadGatewayException;
 import es.upm.miw.mail.Email;
 import feign.form.FormData;

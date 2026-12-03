@@ -1,6 +1,5 @@
 package es.upm.api.adapter.out.support.feign;
 
-import es.upm.api.adapter.out.email.feign.GoaSupportClient;
 
 import es.upm.api.domain.model.external.CompanyProfileFullSnapshot;
 import es.upm.api.domain.model.external.CompanyProfileSnapshot;

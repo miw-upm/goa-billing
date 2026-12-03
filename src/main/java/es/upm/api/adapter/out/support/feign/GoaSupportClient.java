@@ -1,4 +1,4 @@
-package es.upm.api.adapter.out.email.feign;
+package es.upm.api.adapter.out.support.feign;
 
 import es.upm.api.configurations.FeignConfig;
 import es.upm.api.domain.model.external.CompanyProfileSnapshot;
@@ -29,3 +29,4 @@ public interface GoaSupportClient {
             @RequestPart("email") Email email,
             @RequestPart("attachment") FormData attachment);
 }
+

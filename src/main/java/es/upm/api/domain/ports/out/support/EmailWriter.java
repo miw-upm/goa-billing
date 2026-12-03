@@ -1,4 +1,4 @@
-package es.upm.api.domain.ports.out.email;
+package es.upm.api.domain.ports.out.support;
 
 import es.upm.miw.mail.Email;
 
