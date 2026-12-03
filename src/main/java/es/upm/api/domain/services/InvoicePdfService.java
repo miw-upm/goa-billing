@@ -1,11 +1,14 @@
 package es.upm.api.domain.services;
 
 import es.upm.api.domain.model.Invoice;
+import es.upm.api.domain.model.external.CompanyProfileFullSnapshot;
+import es.upm.api.domain.model.external.CompanyProfileSnapshot;
 import es.upm.api.domain.ports.out.user.UserFinder;
+import es.upm.miw.exception.InfrastructureException;
 import es.upm.miw.pdf.PdfBuilder;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -26,8 +29,7 @@ public class InvoicePdfService {
 
     private final UserFinder userFinder;
 
-    @Value("${app.iban}")
-    private String iban;
+    private final CompanyProfileService companyProfileService;
 
     public byte[] generatePdf(Invoice invoice, boolean original) {
         String title = "FACTURA";
@@ -46,7 +48,19 @@ public class InvoicePdfService {
                 ? invoice.getEmissionDate().format(DATE_FORMAT)
                 : "—";
 
-        PdfBuilder pdf = new PdfBuilder()
+        CompanyProfileSnapshot company = this.companyProfileService.read();
+        if (company == null) {
+            throw new InfrastructureException("El perfil de empresa no está disponible");
+        }
+        CompanyProfileService.PdfImages images = this.companyProfileService.readImages();
+        if (images == null) {
+            throw new InfrastructureException("El logo o el sello del despacho no está disponible");
+        }
+        String address = "%s, %s %s".formatted(company.streetAddress(), company.postalCode(), company.city());
+        PdfBuilder.CompanyDetails details = new PdfBuilder.CompanyDetails(company.tradeName(), company.legalName(),
+                company.taxId(), address, company.phone(), company.contactEmail(), company.website());
+
+        PdfBuilder pdf = new PdfBuilder(details, images.logo(), images.stamp())
                 .header()
                 .title(title)
                 .space()
@@ -110,10 +124,15 @@ public class InvoicePdfService {
         }
         if (debt.compareTo(MIN_VALUE_FOR_TRANSFER) > 0) {
             pdf.paragraphHighlight("PENDIENTE DE INGRESAR: " + EUR.format(debt));
-            pdf.paragraphHighlight("Ruego que ingrese en la cuenta bancaria: " + this.iban);
+            CompanyProfileFullSnapshot profile = this.companyProfileService.readFull();
+            CompanyProfileFullSnapshot.BankAccount bank = profile == null ? null : profile.bankAccount();
+            if (bank == null || !StringUtils.hasText(bank.iban())) {
+                throw new InfrastructureException("El IBAN del despacho no está disponible");
+            }
+            pdf.paragraphHighlight("Ruego que ingrese en la cuenta bancaria: " + bank.iban());
         }
 
-        pdf.signatureLine("Doña Nuria Ocaña Pérez");
+        pdf.signatureLine("Doña " + company.legalName());
 
         if (!invoice.isRectification()) {
             pdf.pageBreak().section("Información detallada");

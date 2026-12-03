@@ -13,7 +13,6 @@ app:
   administration:
     name: Administración
     email: administracion@ocanabogados.es
-  iban: ${IBAN}
   oauth2:
     token-uri: ${BASE_URL}/api/goa-user/oauth2/token
     api-client-id: ${API_CLIENT_ID}
