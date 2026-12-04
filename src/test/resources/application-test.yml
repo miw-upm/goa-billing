@@ -7,3 +7,7 @@ de:
     mongodb:
       embedded:
         version: 7.0.16
+
+eureka:
+  client:
+    enabled: false

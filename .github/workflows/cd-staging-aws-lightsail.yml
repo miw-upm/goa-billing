@@ -52,6 +52,7 @@ jobs:
           username: ${{ secrets.AWS_LIGHTSAIL_USER_STAGING }}
           key: ${{ secrets.AWS_LIGHTSAIL_SSH_KEY_STAGING }}
           script: |
+            set -e
             echo ${{ secrets.GHCR_PERSONAL_ACCESS_TOKEN }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin
             
             docker pull ghcr.io/${{ env.REPOSITORY }}:latest

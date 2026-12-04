@@ -8,6 +8,13 @@ info:
     build: "@maven.build.timestamp@"
 
 spring:
+  mongodb:
+    representation:
+      uuid: standard
+  data:
+    mongodb:
+      representation:
+        big-decimal: string
   application:
     name: goa-billing
   profiles:
