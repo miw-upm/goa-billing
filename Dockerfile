@@ -1,5 +1,5 @@
 # Stage 1
-FROM maven:3.9.9-eclipse-temurin-21 AS build
+FROM maven:3.9.16-eclipse-temurin-21 AS build
 WORKDIR /app
 
 RUN mkdir -p /root/.m2 && printf '%s\n' \
