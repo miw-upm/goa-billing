@@ -72,7 +72,7 @@ Las entidades llevan el sufijo `Entity` y encapsulan el mapeo entre el dominio y
 
 | Servicio | Cliente Feign | Responsabilidad |
 | --- | --- | --- |
-| goa-user | `GoaUserClient` | Consulta de usuarios y consumo de enlaces de acceso. |
+| goa-user | `GoaUserClient` | Consulta de usuarios. |
 | goa-engagement | `EngagementWebClient` | Lectura y cierre de hojas de encargo. |
 | goa-support | `GoaSupportClient` | Perfil público, logo y envío de correo HTML con adjunto. |
 | goa-support | `GoaSupportCompanyClient` | Perfil completo de empresa y sello. |
