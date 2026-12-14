@@ -9,6 +9,9 @@ info:
 
 spring:
   cloud:
+    aws:
+      parameterstore:
+        region: eu-west-1
     openfeign:
       client:
         config:
@@ -43,8 +46,8 @@ app:
   hosting: localhost
   oauth2:
     token-uri: ${BASE_URL:http://localhost:8080}/api/goa-user/oauth2/token
-    api-client-id: ${API_CLIENT_ID:api-client-id}
-    api-client-secret: ${API_CLIENT_SECRET:api-client-secret}
+    api-client-id: ${OAUTH2_API_CLIENT_ID:api-client-id}
+    api-client-secret: ${OAUTH2_API_CLIENT_SECRET:api-client-secret}
 
 management:
   endpoints:
