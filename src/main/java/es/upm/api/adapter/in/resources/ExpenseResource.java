@@ -26,8 +26,9 @@ public class ExpenseResource {
     private final ExpenseService expenseService;
 
     @PostMapping
-    public void create(@Valid @RequestBody Expense expense) {
+    public UUID create(@Valid @RequestBody Expense expense) {
         this.expenseService.create(expense);
+        return expense.getId();
     }
 
     @GetMapping("/{id}")

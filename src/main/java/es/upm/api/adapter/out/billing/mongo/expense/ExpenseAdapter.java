@@ -5,6 +5,7 @@ import es.upm.api.domain.model.SupplierInfo;
 import es.upm.api.domain.model.criteria.ExpenseFindCriteria;
 import es.upm.api.domain.ports.out.billing.ExpenseGateway;
 import es.upm.miw.exception.BadRequestException;
+import es.upm.miw.exception.ConflictException;
 import es.upm.miw.exception.NotFoundException;
 import org.bson.types.Decimal128;
 import org.springframework.stereotype.Repository;
@@ -42,6 +43,13 @@ public class ExpenseAdapter implements ExpenseGateway {
         }
         ExpenseEntity expenseEntity = new ExpenseEntity(expense);
         return this.expenseRepository.save(expenseEntity).toDomain();
+    }
+
+    @Override
+    public void attachDocument(UUID id, String path) {
+        if (this.expenseRepository.attachDocument(id.toString(), path) != 1) {
+            throw new ConflictException("No se pudo asociar el documento al gasto");
+        }
     }
 
     @Override

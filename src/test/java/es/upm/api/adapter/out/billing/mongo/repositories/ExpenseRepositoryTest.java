@@ -86,6 +86,18 @@ class ExpenseRepositoryTest {
     }
 
     @Test
+    void attachesOnceAndPreservesSupplierNumber() {
+        this.firstExpense.setDocumentPath(null);
+        this.firstExpense.setInvoiceNumber("FR/0007");
+        var id = this.expenseRepository.save(new ExpenseEntity(this.firstExpense)).getId();
+        assertEquals(1, this.expenseRepository.attachDocument(id, "billing/2026/expense-2026-0001.pdf"));
+        assertEquals(0, this.expenseRepository.attachDocument(id, "other.pdf"));
+        var saved = this.expenseRepository.findById(id).orElseThrow().toDomain();
+        assertEquals("FR/0007", saved.getInvoiceNumber());
+        assertEquals("billing/2026/expense-2026-0001.pdf", saved.getDocumentPath());
+    }
+
+    @Test
     void shouldFindBySupplierContainsOrderBySeriesDescNumberDesc() {
         List<ExpenseEntity> result = this.expenseRepository
                 .findBySupplierNameContainingIgnoreCaseOrSupplierIdentityContainingIgnoreCaseOrderBySeriesDescNumberDesc(

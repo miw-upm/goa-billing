@@ -18,6 +18,8 @@ public interface ExpenseGateway {
 
     Expense read(UUID id);
 
+    void attachDocument(UUID id, String path);
+
     Stream<Expense> find(ExpenseFindCriteria criteria);
 
     Stream<Expense> findByEngagementId(UUID engagementId);

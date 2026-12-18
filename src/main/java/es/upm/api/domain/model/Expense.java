@@ -37,6 +37,8 @@ public class Expense {
 
     private Integer number;
 
+    private String invoiceNumber;
+
     private EngagementSnapshot engagement;
 
     @JsonFormat(pattern = "yyyy-MM-dd")

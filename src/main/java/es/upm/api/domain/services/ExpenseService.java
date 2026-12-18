@@ -36,7 +36,7 @@ public class ExpenseService {
         this.clock = clock;
     }
 
-    public void create(Expense expense) {
+    public synchronized void create(Expense expense) {
         expense.setId(UUID.randomUUID());
         expense.setRecordedAt(LocalDateTime.now(this.clock));
         if (expense.getEngagement() != null) {
@@ -47,7 +47,7 @@ public class ExpenseService {
             expense.setSeries(series);
             expense.setNumber(this.expenseGateway.findNextNumber(series, expense.getDepreciationRate()));
         }
-        expense.setDocumentPath(null); //TODO
+        expense.setDocumentPath(null);
         this.expenseGateway.create(expense);
     }
 
