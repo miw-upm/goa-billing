@@ -3,12 +3,17 @@ package es.upm.api.adapter.out.billing.mongo.expense;
 import org.bson.types.Decimal128;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
+import org.springframework.data.mongodb.repository.Update;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 public interface ExpenseRepository extends MongoRepository<ExpenseEntity, String> {
+    @Query("{ '_id': ?0, 'documentPath': null }")
+    @Update("{ '$set': { 'documentPath': ?1 } }")
+    long attachDocument(String id, String path);
+
     List<ExpenseEntity> findAllByOrderBySeriesDescNumberDesc();
 
     List<ExpenseEntity> findBySupplierNameContainingIgnoreCaseOrSupplierIdentityContainingIgnoreCase(

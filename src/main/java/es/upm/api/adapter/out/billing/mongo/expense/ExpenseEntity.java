@@ -30,6 +30,7 @@ public class ExpenseEntity {
     private LocalDateTime recordedAt;
     private String series;
     private Integer number;
+    private String invoiceNumber;
     private String engagementId;
     @Field(targetType = FieldType.DECIMAL128)
     private BigDecimal baseAmount;
